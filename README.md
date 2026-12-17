@@ -1,70 +1,119 @@
-# Parasite Eve HD — Android
+# Parasite Eve HD for Android
 
-Repositorio de trabajo para la aplicación Android **Parasite Eve HD**. Contiene la capa Android TGW y el código nativo compartido, junto con SDL/PsyZ y las dependencias necesarias para compilar el objetivo Android ARM64. No contiene el historial Git del repositorio de PC, cachés de compilación, APKs previas, imágenes de disco, BIOS ni partidas.
+<p align="center">
+  <img src="Parasite_Eve_HD_icon_512.png" width="160" alt="Parasite Eve HD">
+</p>
 
-## Estado de esta copia
+<p align="center">
+  **Experience Parasite Eve on Android.**
+</p>
 
-- Base de trabajo: `parasite-eve-pc(6).zip`.
-- Identificador Android: `com.tgw.parasiteeve`.
-- ABI incluida: `arm64-v8a`.
-- Nombre visible: `Parasite Eve HD`.
-- `android/README.md` conserva las limitaciones y pruebas pendientes del port. No debe anunciarse como versión final hasta completar las pruebas en dispositivos reales.
-- Versión pública de la aplicación Android: **1.0.0** (`versionCode 10000`). La versión interna del motor se mantiene separada en `CMakeLists.txt` (**0.17.3**) y no se modifica.
+<p align="center">
+  <a href="https://github.com/TGW-hue/ParasiteEve-Android/releases/latest">
+    <img src="https://img.shields.io/github/v/release/TGW-hue/ParasiteEve-Android?label=Latest%20release" alt="Latest release">
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Android-brightgreen" alt="Android">
+  <img src="https://img.shields.io/badge/Architecture-ARM64-blue" alt="ARM64">
+</p>
 
-## Requisitos
+**Parasite Eve HD** is an Android adaptation of the PC port of Parasite Eve, bringing its enhanced gameplay experience and configuration options to Android devices.
 
-- JDK 21.
-- Android SDK Platform 35.
-- Android NDK `28.2.13676358`.
-- Gradle Wrapper incluido en `android/`.
-- Conectividad durante la primera compilación para que CMake descargue las dependencias declaradas con FetchContent.
+Built around the original game engine and adapted with a native Android application layer, the project aims to make Parasite Eve accessible on modern mobile hardware.
 
-## Compilar APK de depuración
+## Features
 
-Desde la raíz del repositorio:
+Parasite Eve HD retains the main features and enhancement options of the PC port, adapted for Android.
 
-**Windows PowerShell**
+- Graphics and rendering configuration.
+- Image quality and filtering options.
+- Game settings and customization.
+- Mod support and configuration.
+- Touchscreen controls.
+- Physical game controller support.
+- Native Android integration.
 
-```powershell
-.\android\gradlew.bat -p android :app:assembleDebug --no-daemon
-```
+### Differences from the PC port
 
-**Linux/macOS**
+The Android version does not currently include:
 
-```sh
-./android/gradlew -p android :app:assembleDebug --no-daemon
-```
+- Frame interpolation.
+- 8× internal resolution option.
 
-La APK se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
+These differences are specific to the Android adaptation.
 
-## Compilar APK Release firmada
+## Android compatibility
 
-La compilación Debug no requiere el keystore. Para Release, la configuración bloquea el empaquetado si no se proporciona una firma privada PKCS#12 propia:
+| Requirement | Specification |
+|---|---|
+| Operating system | Android 8.0 or newer |
+| Minimum API | 26 |
+| Architecture | ARM64 (arm64-v8a) |
+| Application | Parasite Eve HD |
+| Package ID | `com.tgw.parasiteeve` |
 
-- `PE_ANDROID_KEYSTORE`
-- `PE_ANDROID_KEYSTORE_PASSWORD`
-- `PE_ANDROID_KEY_ALIAS`
-- `PE_ANDROID_KEY_PASSWORD` (opcional si la contraseña de la clave es diferente de la del almacén)
+## Download and installation
 
-Después ejecuta:
+**Latest stable release: 1.0.0**
 
-```sh
-./android/gradlew -p android :app:assembleRelease --no-daemon
-```
+[**Download Parasite Eve HD**](https://github.com/TGW-hue/ParasiteEve-Android/releases/latest)
 
-En Windows usa `android\gradlew.bat`. No subas el keystore, contraseñas ni claves privadas al repositorio.
+1. Download the APK from the Releases page.
+2. Install the application on your Android device.
+3. Provide your own legally obtained game data.
+4. Launch the game and configure your preferred settings.
 
-La guía para generar y verificar la APK Release firmada está en [`docs/ANDROID_RELEASE.md`](docs/ANDROID_RELEASE.md). En Windows puede ejecutarse `android\build-release.ps1` desde la raíz del repositorio. La preparación del repositorio privado de GitHub está documentada en [`docs/GITHUB_PRIVATE_REPO.md`](docs/GITHUB_PRIVATE_REPO.md).
+The application does not include the original PlayStation game data or disc images.
 
-## Estructura y límites de autoría
+## Screenshots
 
-- `android/`: aplicación, manifiesto, recursos, actividades y configuración Android.
-- `src/`, `include/`, `mods/`, `localization/`, `platform/`: código compartido del motor y sus integraciones; no significa que TGW reclame autoría sobre todo ese código.
-- `third_party/`: dependencias de terceros, incluida PsyZ y SDL. Se conservan sus avisos y licencias aplicables.
-- `cmake/`: configuración CMake requerida por el árbol fuente.
+Screenshots of the Android version will be added here.
 
-Los límites de integración y autoría de la capa Android TGW están documentados en `docs/ANDROID_INTEGRATION.md`. Los archivos del motor contienen código upstream y modificaciones específicas; las modificaciones no transfieren la titularidad del código original.
+## Technical information
 
-## Licencias y distribución
+| Component | Details |
+|---|---|
+| Application version | 1.0.0 |
+| Version code | 10000 |
+| Internal engine version | 0.17.3 |
+| Native architecture | ARM64 |
+| Native integration | JNI |
+| Platform layer | SDL / PsyZ |
+| Languages | C / C++ / Kotlin |
 
-Consulta `LICENSE.md` y `THIRD_PARTY_NOTICES.md`. La fuente declara que no se ha seleccionado una licencia open source para el proyecto completo. Parasite Eve y sus marcas pertenecen a sus titulares. Tener un repositorio privado no concede derechos adicionales sobre el juego ni sobre componentes de terceros. Antes de distribuir públicamente una APK o el código, deben resolverse los permisos y obligaciones de licencia correspondientes.
+### Building from source
+
+The repository includes the Android application layer, native source code and required third-party dependencies.
+
+Build requirements:
+
+- JDK 21
+- Android SDK Platform 35
+- Android NDK 28.2.13676358
+- Included Gradle Wrapper
+
+For build instructions, signing configuration and development details, see:
+
+- `android/README.md`
+- `docs/ANDROID_RELEASE.md`
+- `docs/ANDROID_INTEGRATION.md`
+
+## Credits
+
+- **Parasite Eve** — Original game developed by Square.
+- **khasinski** — Original PC port and decompilation work.
+- **PsyZ** — Engine and platform infrastructure.
+- **SDL** — Cross-platform multimedia framework.
+- **TGW** — Android adaptation and application integration.
+
+Special thanks to the open-source developers and contributors whose work made this project possible.
+
+## Disclaimer
+
+Parasite Eve HD is an independent fan project and is not affiliated with, endorsed by or associated with Square Enix.
+
+Parasite Eve, its characters, trademarks and original game assets belong to their respective copyright holders.
+
+This repository does not distribute original game assets, disc images or copyrighted game content. Users must provide their own legally obtained game copy.
+
+Third-party components remain subject to their respective licenses and notices. See `LICENSE.md` and `THIRD_PARTY_NOTICES.md` for additional information.
+
