@@ -1,0 +1,48 @@
+# Android / Gradle / CMake generated output
+.gradle/
+**/.gradle/
+**/.cxx/
+**/build/
+**/outputs/
+**/intermediates/
+local.properties
+**/local.properties
+
+# Signing credentials: never commit
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Native build products
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.class
+*.pyc
+__pycache__/
+.DS_Store
+.idea/
+.vscode/
+
+# User-owned game data and saves
+/assets/
+/original/
+/extracted/
+/extracted_assets/
+/sdk/
+/disc/
+*.cue
+*.bin
+*.chd
+*.mcd
+*.mcr
+*.mcs
+*.sav
+userdata/
+memory-cards/
+
+build-*.log

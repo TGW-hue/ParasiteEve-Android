@@ -1,0 +1,84 @@
+plugins { id 'com.android.application' }
+
+// Public Android application release version. The upstream engine keeps its own
+// independent version in the root CMakeLists.txt.
+def androidVersionCode = 10000
+def androidVersionName = '1.0.0'
+
+// Release signing must come from a private PKCS#12 keystore supplied through environment variables.
+// A release build must never silently fall back to the debug signing key.
+def peKeystore = System.getenv('PE_ANDROID_KEYSTORE')
+def peStorePassword = System.getenv('PE_ANDROID_KEYSTORE_PASSWORD')
+def peKeyAlias = System.getenv('PE_ANDROID_KEY_ALIAS')
+def peKeyPassword = System.getenv('PE_ANDROID_KEY_PASSWORD') ?: peStorePassword
+def peReleaseSigned = [peKeystore, peStorePassword, peKeyAlias, peKeyPassword].every { it != null && !it.isEmpty() }
+
+def verifyReleaseSigning = tasks.register('verifyReleaseSigning') {
+    group = 'verification'
+    description = 'Checks that a private release keystore is configured before packaging a release APK.'
+    doLast {
+        if (!peReleaseSigned) {
+            throw new GradleException('Release signing is required. Set PE_ANDROID_KEYSTORE, PE_ANDROID_KEYSTORE_PASSWORD and PE_ANDROID_KEY_ALIAS. Optionally set PE_ANDROID_KEY_PASSWORD if the key password differs.')
+        }
+        if (!file(peKeystore).isFile()) {
+            throw new GradleException("Release keystore not found: ${peKeystore}")
+        }
+    }
+}
+
+android {
+    namespace 'com.tgw.parasiteeve'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        applicationId 'com.tgw.parasiteeve'
+        minSdk 26
+        targetSdk 35
+        testInstrumentationRunner 'com.tgw.parasiteeve.TouchControlsTest'
+        versionCode androidVersionCode
+        versionName androidVersionName
+        externalNativeBuild {
+            cmake {
+                targets 'parasite-eve-pc'
+                arguments '-DANDROID_STL=c++_static', '-DPE_MODS=ON',
+                    '-DBUILD_TESTING=OFF', '-DPE_BUNDLE_LANGUAGE_PACKS=OFF',
+                    '-DPE_DESKTOP_MOD_DOWNLOADS=ON', '-DSDL_SHARED=OFF',
+                    '-DSDL_STATIC=ON', '-DSDL_TEST_LIBRARY=OFF',
+                    '-DSDL_TESTS=OFF', '-DSDL_EXAMPLES=OFF'
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.java.srcDirs = ['src/main/java',
+        '../../third_party/psyz/external/SDL/android-project/app/src/main/java']
+    externalNativeBuild.cmake.path '../../CMakeLists.txt'
+    signingConfigs {
+        release {
+            if (peReleaseSigned) {
+                storeFile file(peKeystore)
+                storeType 'pkcs12'
+                storePassword peStorePassword
+                keyAlias peKeyAlias
+                keyPassword peKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (peReleaseSigned) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+// Keep debug builds usable without a publication key, but block every release
+// packaging task unless a valid private keystore has been configured.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    dependsOn verifyReleaseSigning
+}
